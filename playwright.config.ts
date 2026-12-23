@@ -4,7 +4,9 @@ const PORT = 8788;
 
 export default defineConfig({
   testDir: 'e2e',
-  timeout: 30000,
+  timeout: 60000,
+  // Software rendering can block the page for several seconds while WebGL starts.
+  expect: { timeout: 20000 },
   workers: 1,
   reporter: 'list',
   use: {

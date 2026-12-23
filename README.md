@@ -52,7 +52,7 @@ Satellite selection uses the current rendered positions with a consistent screen
 
 ## Development
 
-Node.js 20.19+ and npm are required.
+Node.js 22.19+ and npm are required.
 
 ```bash
 npm ci

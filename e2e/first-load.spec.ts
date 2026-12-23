@@ -79,12 +79,16 @@ test('a failing API falls back to the site-hosted catalog', async ({ page }) => 
 test('Retry-After is followed even while a membership feed is stalled', async ({ page }) => {
   await page.route(`**${SNAPSHOT_PATH}`, route => route.fulfill({ status: 404, body: 'missing' }));
   await page.route('**/api/omm?group=geo', () => { /* never answers */ });
+  // The client gives up on the stalled feed eventually; the retry must not wait for that.
+  let stalledFeedEnded = false;
+  page.on('requestfailed', request => { if (request.url().endsWith('group=geo')) stalledFeedEnded = true; });
   let requests = 0;
   await page.route('**/api/omm?group=active', route => requests++ === 0
     ? route.fulfill({ status: 503, headers: { 'Retry-After': '1' }, body: 'refreshing' })
     : json(route, records(25)));
   await page.goto('/');
-  await expect(summary(page)).toContainText('25 fresh', { timeout: 6000 });
+  await expect(summary(page)).toContainText('25 fresh');
+  expect(stalledFeedEnded).toBe(false);
   expect(requests).toBe(2);
 });
 
